@@ -1,0 +1,10 @@
+import {readFileSync,writeFileSync,mkdirSync,readdirSync,statSync} from 'node:fs';
+import {resolve,relative,extname} from 'node:path';
+const root=resolve('public');
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.otf':'font/otf','.txt':'text/plain; charset=utf-8','.webmanifest':'application/manifest+json'};
+const assets={};
+function walk(path){for(const name of readdirSync(path)){const file=resolve(path,name);if(statSync(file).isDirectory())walk(file);else {const key='/'+relative(root,file).replaceAll('\\','/');if(['/assets/room.png','/assets/room-empty.png','/style.css'].includes(key))continue;assets[key]={data:readFileSync(file).toString('base64'),type:mime[extname(file)]||'application/octet-stream'};}}}
+walk(root);
+const modules=['config','progression','activities','ideas','generator','api'].map(name=>readFileSync(`src/${name}.mjs`,'utf8').replace(/^import .*?;\n/gm,'').replace(/export /g,''));
+const worker=`${modules.join('\n')}\nconst ASSETS=${JSON.stringify(assets)};\nexport default {async fetch(request,env){const url=new URL(request.url);if(url.pathname.startsWith('/api/'))return handleApi(request,env);let key=url.pathname==='/'?'/index.html':url.pathname;const asset=ASSETS[key];if(!asset)return new Response('Не найдено',{status:404});const data=Uint8Array.from(atob(asset.data),c=>c.charCodeAt(0));return new Response(data,{headers:{'Content-Type':asset.type,'Cache-Control':key==='/sw.js'?'no-cache':'public, max-age=60','X-Content-Type-Options':'nosniff','Content-Security-Policy':\"default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'self' https://chatgpt.com https://*.chatgpt.com https://*.openai.com; base-uri 'self'; form-action 'self'\"}});}};\n`;
+mkdirSync('dist/server',{recursive:true});writeFileSync('dist/server/index.js',worker);console.log('Worker ready:',(worker.length/1024/1024).toFixed(2),'MB. Embedded assets:',Object.keys(assets).length);

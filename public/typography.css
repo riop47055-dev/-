@@ -1,0 +1,22 @@
+@font-face{
+ font-family:'Balhattan';
+ src:url('/assets/fonts/balhattan/Balhattan-Regular.otf') format('opentype');
+ font-style:normal;
+ font-weight:100 900;
+ font-display:swap;
+}
+@font-face{
+ font-family:'Balhattan';
+ src:url('/assets/fonts/balhattan/Balhattan-Italic.otf') format('opentype');
+ font-style:italic;
+ font-weight:100 900;
+ font-display:swap;
+}
+:root{font-family:'Balhattan',sans-serif;font-size:18px;font-synthesis:none}
+body,button,input,textarea,select{font-family:'Balhattan',sans-serif}
+h1,h2,h3,.brand,.auth-intro h1,.game-details h2,.quest-story h1{letter-spacing:.015em}
+.primary,.secondary,.small-primary,.text-button,.nav-item{letter-spacing:.015em}
+.eyebrow{letter-spacing:.09em}
+@media(max-width:640px){
+ h1,.room-screen h1,.auth-intro h1{letter-spacing:.015em}
+}

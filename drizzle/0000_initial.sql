@@ -1,0 +1,14 @@
+CREATE TABLE users (id TEXT PRIMARY KEY, nick TEXT NOT NULL, nick_key TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, recovery_hash TEXT NOT NULL, avatar TEXT NOT NULL DEFAULT 'girl', xp INTEGER NOT NULL DEFAULT 0, coins INTEGER NOT NULL DEFAULT 60 CHECK(coins>=0), settings TEXT NOT NULL DEFAULT '{}', created_at INTEGER NOT NULL);
+CREATE TABLE sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), expires INTEGER NOT NULL);
+CREATE TABLE games (id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES users(id), created_at INTEGER NOT NULL);
+CREATE TABLE versions (id TEXT PRIMARY KEY, game_id TEXT NOT NULL REFERENCES games(id), number INTEGER NOT NULL, input TEXT NOT NULL, data TEXT NOT NULL, created_at INTEGER NOT NULL, UNIQUE(game_id,number));
+CREATE TABLE publications (game_id TEXT PRIMARY KEY REFERENCES games(id), version_id TEXT NOT NULL REFERENCES versions(id), published_at INTEGER NOT NULL);
+CREATE TABLE runs (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), version_id TEXT NOT NULL REFERENCES versions(id), scene INTEGER NOT NULL DEFAULT 0, state TEXT NOT NULL, result TEXT, created_at INTEGER NOT NULL);
+CREATE TABLE rewards (user_id TEXT NOT NULL REFERENCES users(id), reason TEXT NOT NULL, coins INTEGER NOT NULL, xp INTEGER NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY(user_id,reason));
+CREATE TABLE inventory (user_id TEXT NOT NULL REFERENCES users(id), item_id TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY(user_id,item_id));
+CREATE TABLE rate_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL);
+CREATE INDEX sessions_user ON sessions(user_id);
+CREATE INDEX games_owner ON games(owner);
+CREATE INDEX versions_game ON versions(game_id,number);
+CREATE INDEX publications_date ON publications(published_at);
+CREATE INDEX runs_user ON runs(user_id);
