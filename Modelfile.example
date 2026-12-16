@@ -1,0 +1,8 @@
+# Замените путь на официальный скачанный GGUF Qwen2.5 Instruct.
+FROM /absolute/path/to/qwen2.5-3b-instruct-q4_k_m.gguf
+TEMPLATE """{{ range .Messages }}<|im_start|>{{ .Role }}
+{{ .Content }}<|im_end|>
+{{ end }}<|im_start|>assistant
+"""
+PARAMETER stop <|im_end|>
+PARAMETER stop <|im_start|>

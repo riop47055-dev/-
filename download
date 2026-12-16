@@ -1,0 +1,16 @@
+data/
+.env
+node_modules/
+dist/
+.wrangler/
+*.tar.gz
+test-results/
+docs/font-preview/
+.runtime/
+
+# Private provider credentials and build artifacts
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+outputs/
